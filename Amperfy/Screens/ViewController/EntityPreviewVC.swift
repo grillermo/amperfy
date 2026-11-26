@@ -783,7 +783,7 @@ class EntityPreviewActionBuilder {
       guard let account = song.account else { return }
       let alert = UIAlertController(
         title: "Delete \"\(song.title)\"?",
-        message: "This removes the song from the library and deletes its file on the server. It can't be undone.",
+        message: "This removes the song from the library and moves its file to the server's trash folder.",
         preferredStyle: .alert
       )
       alert.addAction(UIAlertAction(title: "Delete", style: .destructive, handler: { _ in
