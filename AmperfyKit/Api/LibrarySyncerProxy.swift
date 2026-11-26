@@ -190,6 +190,11 @@ extension LibrarySyncerProxy: LibrarySyncer {
   }
 
   @MainActor
+  func requestSongDelete(song: Song) async throws {
+    try await activeSyncer.requestSongDelete(song: song)
+  }
+
+  @MainActor
   func syncNowPlaying(song: Song, songPosition: NowPlayingSongPosition) async throws {
     try await activeSyncer.syncNowPlaying(song: song, songPosition: songPosition)
   }

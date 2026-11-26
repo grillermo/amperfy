@@ -960,6 +960,16 @@ class SubsonicLibrarySyncer: CommonLibrarySyncer, LibrarySyncer {
   }
 
   @MainActor
+  func requestSongDelete(song: Song) async throws {
+    guard isSyncAllowed else { return }
+    let response = try await subsonicServerApi.requestSongDelete(id: song.id)
+    try parseForError(response: response)
+    storage.main.library.deleteCache(ofPlayable: song)
+    storage.main.library.deleteSong(song)
+    storage.main.saveContext()
+  }
+
+  @MainActor
   func syncDownPlaylistsWithoutSongs() async throws {
     guard isSyncAllowed else { return }
     let response = try await subsonicServerApi.requestPlaylists()

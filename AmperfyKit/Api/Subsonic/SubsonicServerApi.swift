@@ -681,6 +681,19 @@ final class SubsonicServerApi: URLCleanser, Sendable {
     }
   }
 
+  /// Deletes the song's file on the server and removes it from the library. Navidrome has no such
+  /// call: the music-proxy in front of it answers this one (see the music-upkeep repo).
+  public func requestSongDelete(id: String) async throws -> APIDataResponse {
+    try await request { version in
+      let urlComp = try self.createAuthApiUrlComponent(
+        version: version,
+        forAction: "deleteSong",
+        id: id
+      )
+      return try self.createUrl(from: urlComp)
+    }
+  }
+
   public func requestSearchArtists(searchText: String) async throws -> APIDataResponse {
     try await request { version in
       var urlComp = try self.createAuthApiUrlComponent(version: version, forAction: "search3")

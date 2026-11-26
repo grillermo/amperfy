@@ -1055,6 +1055,11 @@ class AmpacheLibrarySyncer: CommonLibrarySyncer, LibrarySyncer {
   }
 
   @MainActor
+  func requestSongDelete(song: Song) async throws {
+    throw BackendError.notSupported
+  }
+
+  @MainActor
   func syncDownPlaylistsWithoutSongs() async throws {
     guard isSyncAllowed else { return }
     let response = try await ampacheXmlServerApi.requestPlaylists()

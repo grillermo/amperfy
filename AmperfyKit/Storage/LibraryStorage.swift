@@ -613,6 +613,17 @@ public class LibraryStorage: PlayableFileCachable {
     return Song(managedObject: songMO)
   }
 
+  /// Removes the song from the library; its playlist entries go with it (cascade).
+  public func deleteSong(_ song: Song) {
+    if let embeddedArtwork = song.managedObject.embeddedArtwork {
+      context.delete(embeddedArtwork)
+    }
+    if let download = song.managedObject.download {
+      context.delete(download)
+    }
+    context.delete(song.managedObject)
+  }
+
   func createRadio(account: Account) -> Radio {
     let radioMO = RadioMO(context: context)
     radioMO.account = account.managedObject

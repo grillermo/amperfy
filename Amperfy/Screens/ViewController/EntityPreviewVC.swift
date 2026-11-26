@@ -66,6 +66,7 @@ class EntityPreviewActionBuilder {
   }
 
   private var isDeleteOnServer = false
+  private var isDeleteSongOnServer = false
   private var isGoToSiteUrl = false
   private var isShowPodcastDetails = false
   private var isShowSongDetails = false
@@ -160,6 +161,9 @@ class EntityPreviewActionBuilder {
     }
     if isDeleteOnServer {
       elementHandlingActions.append(createDeleteOnServerAction())
+    }
+    if isDeleteSongOnServer, let song = (entityContainer as? AbstractPlayable)?.asSong {
+      elementHandlingActions.append(createDeleteSongOnServerAction(song: song))
     }
     if isShareable, let playable = entityContainer as? AbstractPlayable {
       elementHandlingActions.append(createShareAction(playable: playable))
@@ -258,6 +262,8 @@ class EntityPreviewActionBuilder {
         (!song.isCached && appDelegate.storage.settings.user.isOfflineMode)
     )
     isPodcastQueue = false
+    isDeleteSongOnServer = appDelegate.storage.settings.user.isOnlineMode &&
+      song.account?.apiType.asServerApiType == .subsonic
     isShowAlbum = !(rootView is AlbumDetailVC)
     isShowArtist = !(rootView is ArtistDetailVC)
     isAddToPlaylist = appDelegate.storage.settings.user.isOnlineMode
@@ -764,6 +770,32 @@ class EntityPreviewActionBuilder {
         self.appDelegate.storage.main.library.deleteCache(of: self.entityPlayables)
         self.appDelegate.storage.main.saveContext()
         self.reloadRootView()
+      }))
+      alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: { _ in
+        // do nothing
+      }))
+      self.rootView.present(alert, animated: true, completion: nil)
+    }
+  }
+
+  private func createDeleteSongOnServerAction(song: Song) -> UIAction {
+    UIAction(title: "Delete", image: .trash, attributes: .destructive) { action in
+      guard let account = song.account else { return }
+      let alert = UIAlertController(
+        title: "Delete \"\(song.title)\"?",
+        message: "This removes the song from the library and deletes its file on the server. It can't be undone.",
+        preferredStyle: .alert
+      )
+      alert.addAction(UIAlertAction(title: "Delete", style: .destructive, handler: { _ in
+        Task { @MainActor in do {
+          self.appDelegate.getMeta(account.info).playableDownloadManager
+            .removeFinishedDownload(for: [song])
+          try await self.appDelegate.getMeta(account.info).librarySyncer
+            .requestSongDelete(song: song)
+          self.reloadRootView()
+        } catch {
+          self.appDelegate.eventLogger.report(topic: "Song Delete", error: error)
+        }}
       }))
       alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: { _ in
         // do nothing

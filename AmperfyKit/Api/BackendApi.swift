@@ -194,6 +194,8 @@ public protocol LibrarySyncer: Sendable {
   @MainActor
   func requestPodcastEpisodeDelete(podcastEpisode: PodcastEpisode) async throws
   @MainActor
+  func requestSongDelete(song: Song) async throws
+  @MainActor
   func syncNowPlaying(song: Song, songPosition: NowPlayingSongPosition) async throws
   @MainActor
   func scrobble(song: Song, date: Date?) async throws
