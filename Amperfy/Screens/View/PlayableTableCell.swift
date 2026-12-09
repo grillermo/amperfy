@@ -96,6 +96,8 @@ class PlayableTableCell: BasicTableCell {
   private var rootView: UIViewController?
   private var playIndicator: PlayIndicator?
   private var isDislayAlbumTrackNumberStyle: Bool = false
+  /// Replaces the artist name below the title when set
+  private var subtitle: String?
   private var displayMode: DisplayMode = .normal
   private var hoverGestureRecognizer: UIHoverGestureRecognizer!
   private var isHovered = false
@@ -236,7 +238,8 @@ class PlayableTableCell: BasicTableCell {
     playerIndexCb: GetPlayerIndexFromTableCellCallback? = nil,
     isDislayAlbumTrackNumberStyle: Bool = false,
     download: Download? = nil,
-    isMarked: Bool = false
+    isMarked: Bool = false,
+    subtitle: String? = nil
   ) {
     if playIndicator?.rootViewTypeName != rootView.typeName {
       playIndicator = PlayIndicator(rootViewTypeName: rootView.typeName)
@@ -250,6 +253,7 @@ class PlayableTableCell: BasicTableCell {
     self.isDislayAlbumTrackNumberStyle = isDislayAlbumTrackNumberStyle
     self.download = download
     self.isMarked = isMarked
+    self.subtitle = subtitle
 
     hoverGestureRecognizer.isEnabled = (displayMode == .normal)
     isHovered = false
@@ -313,7 +317,7 @@ class PlayableTableCell: BasicTableCell {
       .getSetting(playable.account?.info).read.themePreference
     let userSettings = appDelegate.storage.settings.user
     titleLabel.text = playable.title
-    artistLabel.text = playable.creatorName
+    artistLabel.text = subtitle ?? playable.creatorName
 
     configureStyle(
       playable: playable,

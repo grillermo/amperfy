@@ -307,6 +307,16 @@ class ArtistDetailVC: MultiSourceTableViewController {
     )
   }
 
+  /// The album the song is on. The artist is the page itself, so it only shows for songs by
+  /// another artist (features, compilations): "Artist · Album".
+  private func songSubtitle(_ song: Song) -> String {
+    let albumName = song.album?.name ?? ""
+    let artistName = song.creatorName
+    guard !artistName.isEmpty, artistName != artist.name else { return albumName }
+    guard !albumName.isEmpty else { return artistName }
+    return "\(artistName) \(CommonString.oneMiddleDot) \(albumName)"
+  }
+
   func convertIndexPathToPlayContext(songIndexPath: IndexPath) -> PlayContext? {
     guard let songs = songsFetchedResultsController
       .getContextSongs(onlyCachedSongs: appDelegate.storage.settings.user.isOfflineMode)
@@ -378,7 +388,12 @@ class ArtistDetailVC: MultiSourceTableViewController {
         row: indexPath.row,
         section: 0
       ))
-      cell.display(playable: song, playContextCb: convertCellViewToPlayContext, rootView: self)
+      cell.display(
+        playable: song,
+        playContextCb: convertCellViewToPlayContext,
+        rootView: self,
+        subtitle: songSubtitle(song)
+      )
       return cell
     default:
       return UITableViewCell()
